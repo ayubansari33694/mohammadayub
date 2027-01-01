@@ -22,5 +22,10 @@ Every push to `main` on GitHub deploys automatically on Vercel.
 Without settings, the form opens the visitor's email app with the message filled in.
 To send directly, add `RESEND_API_KEY` (from resend.com) and `CONTACT_TO` in Vercel → Project → Settings → Environment Variables.
 
-## Custom domain
-Add `mohammadayub.net` and `www.mohammadayub.net` in Vercel → Project → Settings → Domains, then set `NEXT_PUBLIC_SITE_URL` if the address differs.
+## Address
+`https://mohammadayub.com` (bought on Vercel) is the main address; `www` redirects to it and `mohammadayub.vercel.app` keeps working. Set in `lib/site.ts`.
+
+## "Under development" switch
+`/admin` (password: `ADMIN_PASSWORD` in Vercel, never in code) has one switch. On: visitors get the page in `app/api/soon/` on every address (503, noindex). Off: the site is open. A signed-in admin always sees the real site.
+- `proxy.ts` is the gate; it asks `/api/status`, which is rebuilt when the switch is pressed.
+- `lib/soon.ts` keeps the state in the project's public Vercel Blob store (locally: `.local-data/`). Never touched = on.

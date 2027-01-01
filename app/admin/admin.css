@@ -1,0 +1,177 @@
+/* The admin: paper, ink, and the teal and gold of the mark. The switch is the mark's own slanted stroke. */
+:root {
+  --paper: #f3eee4;
+  --ink: #121815;
+  --soft: #4b534e;
+  --line: rgba(18, 24, 21, 0.18);
+  --off: #d3c9b5;
+  --teal: #047a6e;
+  --gold: #b8872f;
+  --bad: #a3331f;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --paper: #111815;
+  --ink: #ece6da;
+  --soft: #aeb4ab;
+  --line: rgba(236, 230, 218, 0.18);
+  --off: #2b3632;
+  --teal: #2fa596;
+  --bad: #f0917c;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.65 var(--f-bangla), "Kohinoor Bangla", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.adm {
+  min-height: 100svh;
+  max-width: 44rem;
+  margin: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 2.5rem);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2rem;
+}
+.adm--login {
+  max-width: 26rem;
+}
+.adm__mark {
+  width: 3.75rem;
+  height: auto;
+}
+.adm h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.adm__panel,
+.adm__login {
+  align-self: center;
+}
+.adm__switch {
+  display: block;
+  position: relative;
+  width: min(100%, 19rem);
+  height: 8.5rem;
+  margin: 2rem 0 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--off);
+  cursor: pointer;
+  transition: background 0.45s;
+}
+.adm__switch[aria-checked="true"] {
+  background: var(--teal);
+}
+.adm__switch i {
+  position: absolute;
+  inset: 0.75rem auto 0.75rem 0.75rem;
+  width: 7rem;
+  border-radius: 50%;
+  background: #fffdf8;
+  transition: left 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), background 0.45s;
+}
+.adm__switch[aria-checked="true"] i {
+  left: calc(100% - 7.75rem);
+  background: #d9b26a;
+}
+.adm__switch:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.adm__switch[aria-busy="true"] {
+  cursor: progress;
+}
+.adm__state {
+  min-height: 4rem;
+}
+.adm__state strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.adm__error {
+  color: var(--bad);
+  min-height: 1.65em;
+}
+.adm__note {
+  color: var(--soft);
+  max-width: 34rem;
+}
+.adm__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+.adm__links a,
+.adm__links button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.6rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.35em;
+}
+.adm__links button {
+  margin-left: auto;
+}
+.adm__links :hover {
+  color: var(--teal);
+}
+.adm__login label {
+  display: block;
+  margin: 1.5rem 0 0.4rem;
+}
+.adm__login input {
+  width: 100%;
+  height: 3.25rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--soft);
+  border-radius: 0.6rem;
+}
+.adm__login .adm__error {
+  margin: 0.4rem 0;
+}
+.adm__btn {
+  width: 100%;
+  height: 3.25rem;
+  font: 500 1.125rem/1 var(--f-bangla), sans-serif;
+  color: #fffdf8;
+  background: #047a6e;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.adm__btn:hover {
+  background: #035c53;
+}
+.adm__btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

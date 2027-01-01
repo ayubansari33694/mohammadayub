@@ -1,6 +1,6 @@
 export const site = {
   name: "Mohammad Ayub",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.mohammadayub.net").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://mohammadayub.com").replace(/\/$/, ""),
   title: "Mohammad Ayub — Student, Designer, Entrepreneur & Digital Creator",
   description:
     "The personal portfolio of Mohammad Ayub: a student of Al-Hadith and Islamic Studies who designs brands, builds digital platforms and founds ventures, from Attar Lagbe to As-Sakinah, Story Behind History and Mystrick.",

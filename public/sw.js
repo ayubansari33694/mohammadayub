@@ -1,7 +1,7 @@
 /* Service worker for the installable app.
    - Pages: network first, falls back to the last cached copy when offline.
    - Next static files, fonts, images: cache first (their URLs change when they change).
-   - The contact API and anything cross-origin is never touched. */
+   - The API, the admin and anything cross-origin is never touched. */
 const VERSION = "v1";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
 
   if (req.mode === "navigate") {
     event.respondWith(

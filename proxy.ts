@@ -1,4 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ADMIN_COOKIE, validCookie } from "@/lib/auth-token";
+
+/**
+ * The "under development" switch (/admin). Its state comes from /api/status, a small prepared answer that is
+ * renewed the moment the switch is pressed. If it cannot be read, the last known state stays.
+ */
+let seen = { on: false, at: 0 };
+async function closed(origin: string): Promise<boolean> {
+  if (Date.now() - seen.at < 3000) return seen.on;
+  try {
+    const res = await fetch(`${origin}/api/status`, { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (res.ok) seen = { on: (await res.json()).soon === true, at: Date.now() };
+  } catch {
+    /* keep the last known state */
+  }
+  return seen.on;
+}
 
 /**
  * English is the default and lives at the root (/, /work/…).
@@ -6,8 +23,12 @@ import { NextResponse, type NextRequest } from "next/server";
  * Internally every page sits under app/[lang], so root URLs are rewritten to /en/…,
  * and anyone typing /en/… is redirected to the clean root URL.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // a signed-in admin always sees the real site
+  if (!validCookie(request.cookies.get(ADMIN_COOKIE)?.value) && (await closed(request.nextUrl.origin))) {
+    return NextResponse.rewrite(new URL("/api/soon", request.url));
+  }
   if (pathname === "/en" || pathname.startsWith("/en/")) {
     const url = request.nextUrl.clone();
     url.pathname = pathname.slice(3) || "/";
@@ -22,6 +43,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // skip Next internals, the API, metadata files and anything with a file extension
-  matcher: ["/((?!_next|api|icon|apple-icon|manifest|robots|sitemap|.*\\..*).*)"],
+  // skip Next internals, the API, the admin, metadata files and anything with a file extension
+  matcher: ["/((?!_next|api/|admin$|admin/|icon|apple-icon|manifest|robots|sitemap|.*\\..*).*)"],
 };

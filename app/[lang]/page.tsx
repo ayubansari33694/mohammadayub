@@ -397,8 +397,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <div>
                 <dt>{d.contact.website}</dt>
                 <dd>
-                  <a href="https://www.mohammadayub.net" dir="ltr">
-                    mohammadayub.net
+                  <a href="https://mohammadayub.com" dir="ltr">
+                    mohammadayub.com
                   </a>
                 </dd>
               </div>
