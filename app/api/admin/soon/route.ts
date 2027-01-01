@@ -1,4 +1,4 @@
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { refuse } from "@/lib/auth";
 import { SOON_TAG, storageReady, writeSoon } from "@/lib/soon";
 
@@ -16,6 +16,5 @@ export async function POST(req: Request) {
     return Response.json({ error: "সুইচ বদলায়নি। একটু পরে আবার চেষ্টা করুন।" }, { status: 500 });
   }
   revalidateTag(SOON_TAG, { expire: 0 });
-  revalidatePath("/api/status");
   return Response.json({ ok: true, on });
 }

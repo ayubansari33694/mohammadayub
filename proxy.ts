@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, validCookie } from "@/lib/auth-token";
 
 /**
- * The "under development" switch (/admin). Its state comes from /api/status, a small prepared answer that is
+ * The "under development" switch (/admin). Its state comes from /api/status, a cached answer that is
  * renewed the moment the switch is pressed. If it cannot be read, the last known state stays.
  */
 let seen = { on: false, at: 0 };

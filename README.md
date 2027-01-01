@@ -27,5 +27,5 @@ To send directly, add `RESEND_API_KEY` (from resend.com) and `CONTACT_TO` in Ver
 
 ## "Under development" switch
 `/admin` (password: `ADMIN_PASSWORD` in Vercel, never in code) has one switch. On: visitors get the page in `app/api/soon/` on every address (503, noindex). Off: the site is open. A signed-in admin always sees the real site.
-- `proxy.ts` is the gate; it asks `/api/status`, which is rebuilt when the switch is pressed.
+- `proxy.ts` is the gate; it asks `/api/status`, whose cached answer is renewed when the switch is pressed.
 - `lib/soon.ts` keeps the state in the project's public Vercel Blob store (locally: `.local-data/`). Never touched = on.
