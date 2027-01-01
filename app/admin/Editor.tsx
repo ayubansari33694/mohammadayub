@@ -132,11 +132,6 @@ export function Editor({ soon, storageReady, content, updated, versions: initial
         {/* stays mounted, so the switch keeps its state while moving between parts */}
         <div hidden={tab !== "site"}>
           <SoonSwitch initial={soon} storageReady={storageReady} />
-          <p>
-            <a className="plain" href="/api/soon" target="_blank">
-              দর্শকের “কাজ চলছে” পাতা দেখুন
-            </a>
-          </p>
         </div>
 
         {tab === "text" && (

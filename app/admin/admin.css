@@ -138,6 +138,18 @@ body {
   border-radius: 999px;
   cursor: pointer;
 }
+.adm__btn--link {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding: 0 1.75rem;
+  margin-bottom: 1.25rem;
+  text-decoration: none;
+}
+.adm__note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
 .adm__btn:hover {
   background: #035c53;
 }
@@ -175,8 +187,7 @@ body {
   gap: 1.25rem;
 }
 .ed__top a,
-.ed__top button,
-.plain {
+.ed__top button {
   font: inherit;
   color: inherit;
   background: none;

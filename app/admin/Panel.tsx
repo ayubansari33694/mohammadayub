@@ -76,7 +76,12 @@ export function SoonSwitch({ initial, storageReady }: { initial: boolean | null;
         <p className="adm__error" role="alert">
           {error}
         </p>
-        <p className="adm__note">সুইচ চাপলেই সাথে সাথে কাজ করে। আপনি লগইন করা, তাই আপনি সবসময় আসল সাইট দেখবেন।</p>
+        <a className="adm__btn adm__btn--link" href="/?visitor" target="_blank">
+          দর্শকের চোখে দেখুন
+        </a>
+        <p className="adm__note">
+          <strong>আপনি লগইন করা, তাই সাধারণভাবে সাইট খুললে সুইচ চালু থাকলেও আপনি আসল সাইটই দেখবেন।</strong> দর্শক এই মুহূর্তে কী দেখছেন, তা জানতে উপরের বোতামটা চাপুন।
+        </p>
       </section>
   );
 }

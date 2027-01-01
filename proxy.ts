@@ -6,8 +6,8 @@ import { ADMIN_COOKIE, validCookie } from "@/lib/auth-token";
  * renewed the moment the switch is pressed. If it cannot be read, the last known state stays.
  */
 let seen = { on: false, at: 0 };
-async function closed(origin: string): Promise<boolean> {
-  if (Date.now() - seen.at < 3000) return seen.on;
+async function closed(origin: string, fresh = false): Promise<boolean> {
+  if (!fresh && Date.now() - seen.at < 3000) return seen.on;
   try {
     const res = await fetch(`${origin}/api/status`, { cache: "no-store", signal: AbortSignal.timeout(2500) });
     if (res.ok) seen = { on: (await res.json()).soon === true, at: Date.now() };
@@ -25,8 +25,9 @@ async function closed(origin: string): Promise<boolean> {
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  // a signed-in admin always sees the real site
-  if (!validCookie(request.cookies.get(ADMIN_COOKIE)?.value) && (await closed(request.nextUrl.origin))) {
+  // a signed-in admin always sees the real site, except through "see it as a visitor" in the admin (/?visitor)
+  const asVisitor = request.nextUrl.searchParams.has("visitor");
+  if ((asVisitor || !validCookie(request.cookies.get(ADMIN_COOKIE)?.value)) && (await closed(request.nextUrl.origin, asVisitor))) {
     return NextResponse.rewrite(new URL("/api/soon", request.url));
   }
   if (pathname === "/en" || pathname.startsWith("/en/")) {
