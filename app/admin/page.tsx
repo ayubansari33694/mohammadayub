@@ -1,18 +1,31 @@
 import { isAuthed, passwordSet } from "@/lib/auth";
+import { merge } from "@/lib/content/shape";
+import { listVersions, readStored } from "@/lib/content/store";
 import { readSoon, storageReady } from "@/lib/soon";
-import { Login, SoonSwitch } from "./Panel";
+import { Editor } from "./Editor";
+import { Login } from "./Panel";
 
 export const dynamic = "force-dynamic";
 
-/** /admin: password login and one switch, "under development" on or off. */
+/** /admin: password login, the "under development" switch, and everything on the site that AYUB can change himself. */
 export default async function AdminPage() {
-  const authed = await isAuthed();
-  const on = authed ? await readSoon().catch(() => null) : null;
+  if (!(await isAuthed()))
+    return (
+      <main className="adm adm--login">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="adm__mark" src="/brand/ayub-mark.png" alt="" width={900} height={661} />
+        <Login passwordSet={passwordSet()} />
+      </main>
+    );
+  const [on, stored] = await Promise.all([readSoon().catch(() => null), Promise.all([readStored(), listVersions()]).catch(() => undefined)]);
   return (
-    <main className={authed ? "adm" : "adm adm--login"}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="adm__mark" src="/brand/ayub-mark.png" alt="" width={900} height={661} />
-      {authed ? <SoonSwitch initial={on} storageReady={storageReady()} /> : <Login passwordSet={passwordSet()} />}
-    </main>
+    <Editor
+      soon={on}
+      storageReady={storageReady()}
+      content={merge(stored?.[0] ?? null)}
+      updated={stored?.[0]?.updated ?? ""}
+      versions={stored?.[1] ?? []}
+      problem={stored ? "" : "সেভ করা তথ্য পড়া যাচ্ছে না, তাই এখন বদলানো বন্ধ। একটু পরে পেজটা আবার খুলুন।"}
+    />
   );
 }

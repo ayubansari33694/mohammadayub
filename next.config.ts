@@ -8,7 +8,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/portfolio/uploads/**" }] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

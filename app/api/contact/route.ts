@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getSite } from "@/lib/content/site";
+import { site } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -41,7 +43,7 @@ export async function POST(req: Request) {
   hits.set(ip, list);
 
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO || "mohammadayub.net@gmail.com";
+  const to = process.env.CONTACT_TO || (await getSite("en").then((s) => s.site.email, () => "")) || site.email;
   if (!key) {
     // No mail service configured yet: let the browser hand the message to the visitor's email app.
     return NextResponse.json({ ok: false, fallback: "mailto" });

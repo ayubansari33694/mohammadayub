@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-async function post(url: string, body?: unknown): Promise<{ error?: string; login?: boolean }> {
+export async function post<T = object>(url: string, body?: unknown): Promise<{ error?: string; login?: boolean } & Partial<T>> {
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
-    const data = (await res.json().catch(() => ({}))) as { error?: string; login?: boolean };
-    return res.ok ? {} : { error: data.error ?? "কাজটা হয়নি। আবার চেষ্টা করুন।", login: data.login };
+    const data = (await res.json().catch(() => ({}))) as { error?: string; login?: boolean } & Partial<T>;
+    if (res.ok) return data;
+    return { error: data.error ?? "কাজটা হয়নি। আবার চেষ্টা করুন।", login: data.login } as { error?: string; login?: boolean } & Partial<T>;
   } catch {
-    return { error: "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।" };
+    return { error: "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।" } as { error?: string } & Partial<T>;
   }
 }
 
@@ -58,15 +59,9 @@ export function SoonSwitch({ initial, storageReady }: { initial: boolean | null;
     if (r.login) router.refresh();
     setBusy(false);
   }
-  async function logout() {
-    const r = await post("/api/admin/logout");
-    if (r.error) setError(r.error);
-    else router.refresh();
-  }
   return (
-    <>
       <section className="adm__panel">
-        <h1 id="soon-title">“কাজ চলছে” পাতা</h1>
+        <h2 id="soon-title">“কাজ চলছে” পাতা</h2>
         <button type="button" role="switch" className="adm__switch" aria-checked={on === true} aria-labelledby="soon-title" aria-describedby="soon-state" aria-busy={busy} disabled={busy || !storageReady || on === null} onClick={flip}>
           <i />
         </button>
@@ -83,13 +78,5 @@ export function SoonSwitch({ initial, storageReady }: { initial: boolean | null;
         </p>
         <p className="adm__note">সুইচ চাপলেই সাথে সাথে কাজ করে। আপনি লগইন করা, তাই আপনি সবসময় আসল সাইট দেখবেন।</p>
       </section>
-      <nav className="adm__links" aria-label="লিংক">
-        <a href="/" target="_blank">আসল সাইট দেখুন</a>
-        <a href="/api/soon" target="_blank">দর্শকের পাতা দেখুন</a>
-        <button type="button" onClick={logout}>
-          লগআউট
-        </button>
-      </nav>
-    </>
   );
 }

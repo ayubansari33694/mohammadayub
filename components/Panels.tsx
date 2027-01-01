@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/projects";
+import type { HomeImages } from "@/lib/content/shape";
 import { href, type Dict, type Lang } from "@/lib/i18n";
 
-type P = { p: Project; lang: Lang; d: Dict };
+type P = { p: Project; lang: Lang; d: Dict; img: HomeImages };
 
 function Meta({ p, d }: { p: Project; d: Dict }) {
   return (
@@ -15,7 +16,7 @@ function Meta({ p, d }: { p: Project; d: Dict }) {
   );
 }
 
-function Actions({ p, lang, d }: P) {
+function Actions({ p, lang, d }: Omit<P, "img">) {
   return (
     <div className="pactions" data-reveal>
       <Link className="btn btn--solid" href={href(lang, `/work/${p.slug}`)} data-magnetic="0.2">
@@ -30,7 +31,7 @@ function Actions({ p, lang, d }: P) {
   );
 }
 
-export function SafarPanel({ p, lang, d }: P) {
+export function SafarPanel({ p, lang, d, img }: P) {
   const stops = d.panels.stops;
   const [t1, t2, t3] = d.panels.safarTitle;
   const [c1, c2, c3] = d.panels.safarCaptions;
@@ -39,7 +40,7 @@ export function SafarPanel({ p, lang, d }: P) {
       <div className="wrap panel__grid">
         <div className="panel__text">
           <Meta p={p} d={d} />
-          <Image className="safar__logo" src="/work/safar-nama/logo-dark.png" alt="Ayub Safar Nama logo" width={150} height={148} data-reveal />
+          <Image className="safar__logo" src={img.safarLogo} alt="Ayub Safar Nama logo" width={150} height={148} data-reveal />
           <h3 id={`${p.slug}-t`} className="safar__title" data-reveal>
             {t1}
             <br />
@@ -50,15 +51,15 @@ export function SafarPanel({ p, lang, d }: P) {
         </div>
         <div className="safar__stack" aria-hidden data-cursor={d.work.view}>
           <figure className="polaroid polaroid--a" data-parallax="0.06">
-            <Image src="/work/safar-nama/lalbagh-tomb.jpg" alt="" width={600} height={704} sizes="(max-width: 800px) 50vw, 22vw" />
+            <Image src={img.safar1} alt="" width={600} height={704} sizes="(max-width: 800px) 50vw, 22vw" />
             <figcaption>{c1}</figcaption>
           </figure>
           <figure className="polaroid polaroid--b" data-parallax="-0.04">
-            <Image src="/work/safar-nama/ayub-forest.jpg" alt="" width={900} height={675} sizes="(max-width: 800px) 70vw, 30vw" />
+            <Image src={img.safar2} alt="" width={900} height={675} sizes="(max-width: 800px) 70vw, 30vw" />
             <figcaption>{c2}</figcaption>
           </figure>
           <figure className="polaroid polaroid--c" data-parallax="0.1">
-            <Image src="/work/safar-nama/memorial-pool.jpg" alt="" width={500} height={889} sizes="(max-width: 800px) 40vw, 16vw" />
+            <Image src={img.safar3} alt="" width={500} height={889} sizes="(max-width: 800px) 40vw, 16vw" />
             <figcaption>{c3}</figcaption>
           </figure>
         </div>
@@ -76,16 +77,16 @@ export function SafarPanel({ p, lang, d }: P) {
   );
 }
 
-export function SakinahPanel({ p, lang, d }: P) {
+export function SakinahPanel({ p, lang, d, img }: P) {
   return (
     <article data-progress className="panel t-sakinah" id={p.slug} aria-labelledby={`${p.slug}-t`}>
       <div className="sakinah__bgword" aria-hidden>السكينة</div>
       <div className="wrap panel__grid">
         <div className="sakinah__visual">
           <div className="arch" data-clip data-cursor={d.work.view}>
-            <Image src="/work/as-sakinah/post-6-dua.jpg" alt="As-Sakinah post: a Quranic supplication in Arabic calligraphy" width={900} height={900} sizes="(max-width: 800px) 80vw, 36vw" />
+            <Image src={img.sakinah} alt="As-Sakinah post: a Quranic supplication in Arabic calligraphy" width={900} height={900} sizes="(max-width: 800px) 80vw, 36vw" />
           </div>
-          <Image className="sakinah__mark" src="/work/as-sakinah/arabic.png" alt="As-Sakinah logo" width={150} height={148} data-reveal />
+          <Image className="sakinah__mark" src={img.sakinahLogo} alt="As-Sakinah logo" width={150} height={148} data-reveal />
         </div>
         <div className="panel__text">
           <Meta p={p} d={d} />
@@ -107,7 +108,7 @@ export function SakinahPanel({ p, lang, d }: P) {
   );
 }
 
-export function HistoryPanel({ p, lang, d }: P) {
+export function HistoryPanel({ p, lang, d, img }: P) {
   return (
     <article data-progress className="panel t-history" id={p.slug} aria-labelledby={`${p.slug}-t`}>
       <div className="wrap">
@@ -116,10 +117,10 @@ export function HistoryPanel({ p, lang, d }: P) {
           <h3 id={`${p.slug}-t`} className="history__title" data-reveal>
             {d.panels.historyTitle[0]} <em>{d.panels.historyTitle[1]}</em>
           </h3>
-          <Image className="history__logo" src="/work/story-behind-history/logo.png" alt="Story Behind History logo" width={260} height={107} data-reveal />
+          <Image className="history__logo" src={img.historyLogo} alt="Story Behind History logo" width={260} height={107} data-reveal />
         </div>
         <figure className="history__banner" data-clip>
-          <Image src="/work/story-behind-history/banner.jpg" alt={p.cover.alt} width={2000} height={761} sizes="100vw" />
+          <Image src={img.history} alt={p.cover.alt} width={2000} height={761} sizes="100vw" />
         </figure>
         <div className="history__ruler" aria-hidden>
           {d.panels.ruler.map((y) => (
@@ -138,7 +139,7 @@ export function HistoryPanel({ p, lang, d }: P) {
   );
 }
 
-export function MystrickPanel({ p, lang, d }: P) {
+export function MystrickPanel({ p, lang, d, img }: P) {
   return (
     <article data-progress className="panel t-mystrick" id={p.slug} aria-labelledby={`${p.slug}-t`}>
       <div className="stars" aria-hidden />
@@ -167,7 +168,7 @@ export function MystrickPanel({ p, lang, d }: P) {
             <i />
           </div>
           <figure className="screen" data-clip data-tilt="6">
-            <Image src="/work/mystrick/site.jpg" alt="The Mystrick homepage" width={1440} height={900} sizes="(max-width: 800px) 90vw, 44vw" />
+            <Image src={img.mystrick} alt="The Mystrick homepage" width={1440} height={900} sizes="(max-width: 800px) 90vw, 44vw" />
           </figure>
         </div>
       </div>
@@ -175,21 +176,21 @@ export function MystrickPanel({ p, lang, d }: P) {
   );
 }
 
-export function AttarPanel({ p, lang, d }: P) {
+export function AttarPanel({ p, lang, d, img }: P) {
   return (
     <article data-progress className="panel t-attar" id={p.slug} aria-labelledby={`${p.slug}-t`}>
       <div className="wrap panel__grid">
         <div className="attar__visual">
           <figure className="attar__main" data-clip data-cursor={d.work.view}>
-            <Image src="/work/attar-lagbe/banner-vampire-blood.jpg" alt="Attar Lagbe campaign banner: Vampire Blood, a touch of mystery" width={1800} height={1013} sizes="(max-width: 800px) 92vw, 46vw" />
+            <Image src={img.attar} alt="Attar Lagbe campaign banner: Vampire Blood, a touch of mystery" width={1800} height={1013} sizes="(max-width: 800px) 92vw, 46vw" />
           </figure>
           <figure className="attar__float" data-parallax="-0.08">
-            <Image src="/work/attar-lagbe/p-bakhoor-al-arais.jpg" alt="Attar Lagbe Bakhoor Al Arais, 6 ml bottle" width={900} height={900} sizes="(max-width: 800px) 40vw, 16vw" />
+            <Image src={img.attarBottle} alt="Attar Lagbe Bakhoor Al Arais, 6 ml bottle" width={900} height={900} sizes="(max-width: 800px) 40vw, 16vw" />
           </figure>
         </div>
         <div className="panel__text">
           <Meta p={p} d={d} />
-          <Image className="attar__logo" src="/work/attar-lagbe/logo-light.png" alt="Attar Lagbe logo in Bengali calligraphy" width={240} height={186} data-reveal />
+          <Image className="attar__logo" src={img.attarLogo} alt="Attar Lagbe logo in Bengali calligraphy" width={240} height={186} data-reveal />
           <h3 id={`${p.slug}-t`} className="attar__title" data-reveal>
             {lang === "bn" ? "Attar Lagbe" : p.name}
           </h3>

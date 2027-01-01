@@ -3,9 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/projects";
-import { projectFor, projectsFor } from "@/lib/projects-i18n";
-import { langs, t, href, isLang, type Lang } from "@/lib/i18n";
-import { site } from "@/lib/site";
+import { langs, href, isLang, type Lang } from "@/lib/i18n";
+import { getSite } from "@/lib/content/site";
 import Split from "@/components/Split";
 
 function Fact({ v }: { v: string }) {
@@ -27,9 +26,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { lang: raw, slug } = await params;
   const lang = (isLang(raw) ? raw : "en") as Lang;
-  const p = projectFor(slug, lang);
+  const { d, projects: all, site } = await getSite(lang);
+  const p = all.find((x) => x.slug === slug);
   if (!p) return {};
-  const d = t(lang);
   const title = lang === "en" && p.native ? `${p.name} (${p.native.split(" · ").pop()})` : p.name;
   const path = `/work/${p.slug}`;
   return {
@@ -43,13 +42,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function WorkPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang: raw, slug } = await params;
   const lang = (isLang(raw) ? raw : "en") as Lang;
-  const d = t(lang);
+  const { d, projects: all, site, namesEn } = await getSite(lang);
   const c = d.case;
   const L = (x: string) => href(lang, x);
   const arrow = lang === "ar" ? "←" : "→";
-  const p = projectFor(slug, lang);
+  const p = all.find((x) => x.slug === slug);
   if (!p) notFound();
-  const all = projectsFor(lang);
   const i = all.findIndex((x) => x.slug === p.slug);
   const next = all[(i + 1) % all.length];
   const statusCls = p.status === "In preparation" ? "soon" : p.status === "Preview edition" ? "beta" : "live";
@@ -105,14 +103,14 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
               )}
               {lang !== "en" && (
                 <p className="case__native" lang="en" dir="ltr">
-                  {projects[i].name}
+                  {namesEn[p.slug]}
                 </p>
               )}
             </div>
-            {p.logo && (
+            {p.logo?.src && (
               <div className="case__logo">
                 <Image
-                  src={p.slug === "safar-nama" ? "/work/safar-nama/logo-dark.png" : p.logo.src}
+                  src={p.logo.src}
                   alt={p.logo.alt}
                   width={p.logo.w}
                   height={p.logo.h}
@@ -183,7 +181,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
         </aside>
       </section>
 
-      {p.screens && (
+      {p.screens?.desktop && (
         <section className="case__screens wrap" aria-label="Website previews">
           <p className="label">{c.website}</p>
           <div className="devices" dir="ltr">
@@ -219,7 +217,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
         </section>
       )}
 
-      {p.products && (
+      {!!p.products?.length && (
         <section className="case__gallery wrap" aria-label="Product range">
           <p className="label">{c.collection}</p>
           <div className="products">

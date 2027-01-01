@@ -13,7 +13,7 @@ const LOCAL = path.join(process.cwd(), ".local-data", "soon");
 /** Nobody has touched the switch yet → visitors see the page (AYUB, 2027-01-01). */
 const DEFAULT_ON = true;
 const onVercel = () => !!process.env.VERCEL;
-const usesBlob = () => !!(process.env.BLOB_READ_WRITE_TOKEN || (onVercel() && process.env.BLOB_STORE_ID));
+export const usesBlob = () => !!(process.env.BLOB_READ_WRITE_TOKEN || (onVercel() && process.env.BLOB_STORE_ID));
 export const storageReady = () => usesBlob() || !onVercel();
 
 async function files(): Promise<{ name: string; url: string }[]> {

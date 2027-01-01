@@ -23,7 +23,7 @@ export default async function OG() {
               Student · Creative Designer · Entrepreneur · Digital Creator
             </div>
           </div>
-          <div style={{ fontSize: 22, color: "#b8872f", fontFamily: "sans-serif", letterSpacing: 4 }}>MOHAMMADAYUB.NET</div>
+          <div style={{ fontSize: 22, color: "#b8872f", fontFamily: "sans-serif", letterSpacing: 4 }}>MOHAMMADAYUB.COM</div>
         </div>
         <div style={{ display: "flex", width: 400, height: 502, borderRadius: "200px 200px 8px 8px", overflow: "hidden", border: "2px solid #b8872f" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

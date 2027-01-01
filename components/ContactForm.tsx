@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { site } from "@/lib/site";
+import { useSite } from "./SiteContext";
 import type { Dict } from "@/lib/i18n";
 
 type Status = { kind: "idle" | "sending" | "sent" | "mailto" | "error"; msg?: string };
 
 export default function ContactForm({ f }: { f: Dict["contact"]["form"] }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const { site } = useSite();
   const started = useRef(Date.now());
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {

@@ -1,37 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/lib/site";
-import { projectsFor } from "@/lib/projects-i18n";
-import { t, href, isLang, type Lang } from "@/lib/i18n";
+import { getSite } from "@/lib/content/site";
+import type { HomeImages } from "@/lib/content/shape";
+import { thumbsOf } from "@/lib/content/thumbs";
+import { href, isLang, type Lang } from "@/lib/i18n";
 import { panelFor } from "@/components/Panels";
 import Loader from "@/components/Loader";
 import RoleCycler from "@/components/RoleCycler";
 import ContactForm from "@/components/ContactForm";
 import Split from "@/components/Split";
 
-const thumbs: Record<string, string> = {
-  "safar-nama": "/work/safar-nama/ayub-forest.jpg",
-  "as-sakinah": "/work/as-sakinah/post-6-dua.jpg",
-  "story-behind-history": "/work/story-behind-history/banner.jpg",
-  mystrick: "/work/mystrick/site.jpg",
-  "attar-lagbe": "/work/attar-lagbe/banner-vampire-blood.jpg",
-  sundus: "/brand/sundus-card.svg",
-};
-
 /** Project logos, used as masks (shape only, painted ash). Sundus has no logo yet, so its Arabic name stands in. */
-const ribbonLogos: Record<string, { src: string; ratio: string; scale?: number }> = {
-  "safar-nama": { src: "/work/safar-nama/logo-dark.png", ratio: "600 / 593" },
-  "as-sakinah": { src: "/work/as-sakinah/arabic.png", ratio: "500 / 492", scale: 1.25 },
-  "story-behind-history": { src: "/work/story-behind-history/logo.png", ratio: "900 / 370" },
+const ribbon = (img: HomeImages): Record<string, { src: string; ratio: string; scale?: number }> => ({
+  "safar-nama": { src: img.safarLogo, ratio: "600 / 593" },
+  "as-sakinah": { src: img.sakinahLogo, ratio: "500 / 492", scale: 1.25 },
+  "story-behind-history": { src: img.historyLogo, ratio: "900 / 370" },
   mystrick: { src: "/brand/ribbon/mystrick.svg", ratio: "1 / 1", scale: 1.3 },
-  "attar-lagbe": { src: "/work/attar-lagbe/logo-light.png", ratio: "700 / 542" },
-};
+  "attar-lagbe": { src: img.attarLogo, ratio: "700 / 542" },
+});
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: raw } = await params;
   const lang = (isLang(raw) ? raw : "en") as Lang;
-  const d = t(lang);
-  const projects = projectsFor(lang);
+  const { d, projects, site, img } = await getSite(lang);
+  const thumbs = thumbsOf(img);
+  const ribbonLogos = ribbon(img);
   const L = (p: string) => href(lang, p);
   const arrow = lang === "ar" ? "←" : "→";
 
@@ -82,7 +75,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <div className="hero__portrait">
             <div className="hero__arch" data-tilt="10">
               <span className="hero__sheen" aria-hidden />
-              <Image src="/brand/ayub-portrait.jpg" alt={d.hero.portraitAlt} width={460} height={572} priority sizes="(max-width: 800px) 70vw, 30vw" />
+              <Image src={img.portrait} alt={d.hero.portraitAlt} width={460} height={572} priority sizes="(max-width: 800px) 70vw, 30vw" />
             </div>
             <div className="hero__seal" aria-hidden>
               <svg viewBox="0 0 200 200">
@@ -201,7 +194,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
         {projects.map((p) => {
           const Panel = panelFor[p.slug];
-          return <Panel key={p.slug} p={p} lang={lang} d={d} />;
+          return <Panel key={p.slug} p={p} lang={lang} d={d} img={img} />;
         })}
       </section>
 
@@ -218,7 +211,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <article className="venture venture--live" data-reveal data-tilt="5">
               <header>
                 <span className="chip chip--live">{d.ventures.live}</span>
-                <Image src="/work/attar-lagbe/logo.png" alt="Attar Lagbe logo" width={150} height={116} />
+                <Image src={img.attarLogoCard} alt="Attar Lagbe logo" width={150} height={116} />
               </header>
               <h3>{projects.find((p) => p.slug === "attar-lagbe")!.name}</h3>
               <p>{d.ventures.attar}</p>

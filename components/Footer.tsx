@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { site } from "@/lib/site";
-import { projectsFor } from "@/lib/projects-i18n";
-import { href, type Dict, type Lang } from "@/lib/i18n";
+import { useSite } from "./SiteContext";
+import { href } from "@/lib/i18n";
 import { useDhakaTime } from "./Nav";
 
-export default function Footer({ lang, d }: { lang: Lang; d: Dict }) {
+export default function Footer() {
+  const { lang, d, site, projects } = useSite();
   const time = useDhakaTime();
-  const projects = projectsFor(lang);
   const f = d.footer;
   return (
     <footer className="footer" data-progress>

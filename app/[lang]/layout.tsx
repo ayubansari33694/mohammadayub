@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Space_Grotesk, Inter, Hind_Siliguri, Cairo, Amiri, Aref_Ruqaa } from "next/font/google";
 import "../globals.css";
-import { site } from "@/lib/site";
-import { projects } from "@/lib/projects";
-import { langs, isLang, dir, t, langNames, href, type Lang } from "@/lib/i18n";
+import { getSite } from "@/lib/content/site";
+import { thumbsOf } from "@/lib/content/thumbs";
+import { SiteProvider } from "@/components/SiteContext";
+import { langs, isLang, dir, langNames, href, type Lang } from "@/lib/i18n";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Experience from "@/components/Experience";
@@ -26,7 +27,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  const d = t(lang);
+  const { d, site } = await getSite(lang);
   return {
     metadataBase: new URL(site.url),
     title: { default: d.meta.title, template: `%s — ${d.name.full}` },
@@ -82,7 +83,14 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang: raw } = await params;
   if (!isLang(raw)) notFound();
   const lang = raw as Lang;
-  const d = t(lang);
+  const { d, projects, site, img } = await getSite(lang);
+  const thumbs = thumbsOf(img);
+  const shared = {
+    lang,
+    d,
+    site: { email: site.email, phone: site.phone, phoneHref: site.phoneHref, socials: site.socials },
+    projects: projects.map((p) => ({ slug: p.slug, no: p.no, name: p.name, thumb: thumbs[p.slug] })),
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -92,7 +100,7 @@ export default async function RootLayout({ children, params }: { children: React
         name: site.name,
         alternateName: ["মোহাম্মদ আইয়ুব", "محمد أيوب"],
         url: site.url,
-        image: `${site.url}/brand/ayub-portrait.jpg`,
+        image: new URL(img.portrait, site.url).href,
         email: `mailto:${site.email}`,
         jobTitle: "Student, Creative Designer, Entrepreneur and Digital Creator",
         address: { "@type": "PostalAddress", addressLocality: "Mathbaria, Pirojpur", addressRegion: "Barisal", addressCountry: "BD" },
@@ -131,9 +139,11 @@ export default async function RootLayout({ children, params }: { children: React
           {lang === "bn" ? "মূল অংশে যান" : lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}
         </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <Nav lang={lang} d={d} />
-        <main id="main">{children}</main>
-        <Footer lang={lang} d={d} />
+        <SiteProvider value={shared}>
+          <Nav />
+          <main id="main">{children}</main>
+          <Footer />
+        </SiteProvider>
         <Experience />
       </body>
     </html>

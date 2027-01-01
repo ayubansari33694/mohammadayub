@@ -1,7 +1,6 @@
-import { projects, type Project } from "./projects";
-import type { Lang } from "./i18n";
+import type { Project } from "./projects";
 
-type Tr = Partial<Pick<Project, "name" | "category" | "tagline" | "summary" | "story" | "facts" | "role">>;
+export type Tr = Partial<Pick<Project, "name" | "category" | "tagline" | "summary" | "story" | "facts" | "role">>;
 
 const bn: Record<string, Tr> = {
   "safar-nama": {
@@ -221,14 +220,4 @@ const ar: Record<string, Tr> = {
   },
 };
 
-const tables: Record<Lang, Record<string, Tr>> = { en: {}, bn, ar };
-
-export function localize(p: Project, lang: Lang): Project {
-  const tr = tables[lang][p.slug];
-  return tr ? { ...p, ...tr } : p;
-}
-export const projectsFor = (lang: Lang) => projects.map((p) => localize(p, lang));
-export const projectFor = (slug: string, lang: Lang) => {
-  const p = projects.find((x) => x.slug === slug);
-  return p ? localize(p, lang) : undefined;
-};
+export const translations: Record<"bn" | "ar", Record<string, Tr>> = { bn, ar };

@@ -4,20 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { site } from "@/lib/site";
+import { useSite } from "@/components/SiteContext";
 import InstallApp from "@/components/InstallApp";
 import ThemeToggle from "@/components/ThemeToggle";
-import { projectsFor } from "@/lib/projects-i18n";
-import { href, langs, langNames, type Dict, type Lang } from "@/lib/i18n";
-
-const thumbs: Record<string, string> = {
-  "safar-nama": "/work/safar-nama/ayub-forest.jpg",
-  "as-sakinah": "/work/as-sakinah/post-6-dua.jpg",
-  "story-behind-history": "/work/story-behind-history/banner.jpg",
-  mystrick: "/work/mystrick/site.jpg",
-  "attar-lagbe": "/work/attar-lagbe/banner-vampire-blood.jpg",
-  sundus: "/brand/sundus-card.svg",
-};
+import { href, langs, langNames, type Lang } from "@/lib/i18n";
 
 export function useDhakaTime() {
   const [t, setT] = useState("");
@@ -45,8 +35,8 @@ export function switchPath(pathname: string, to: Lang) {
   return href(to, bare);
 }
 
-export default function Nav({ lang, d }: { lang: Lang; d: Dict }) {
-  const projects = projectsFor(lang);
+export default function Nav() {
+  const { lang, d, site, projects } = useSite();
   const nav = [
     { href: href(lang, "/#about"), label: d.nav.about },
     { href: href(lang, "/#work"), label: d.nav.work },
@@ -186,7 +176,7 @@ export default function Nav({ lang, d }: { lang: Lang; d: Dict }) {
             <div className="menu__preview" aria-hidden>
               {projects.map((p) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.slug} src={thumbs[p.slug]} alt="" className={active === p.slug ? "is-active" : ""} loading="lazy" />
+                <img key={p.slug} src={p.thumb} alt="" className={active === p.slug ? "is-active" : ""} loading="lazy" />
               ))}
             </div>
           </div>

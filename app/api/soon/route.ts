@@ -1,4 +1,5 @@
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/content/site";
+import { site as fixed } from "@/lib/site";
 import { scene } from "./scene";
 
 /**
@@ -46,6 +47,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2
 const words = ["The", "ink", "is", "|", "still", "<em>wet.</em>"];
 
 export async function GET() {
+  const site = await getSite("en").then((s) => s.site, () => fixed); // never depends on storage
   let i = 0;
   const title = words.map((w) => (w === "|" ? "<i></i>" : `<span><b style="--i:${i++}">${w}</b></span>`)).join(" ");
   const html = `<!DOCTYPE html>

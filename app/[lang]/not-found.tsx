@@ -1,15 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { t, href, type Lang } from "@/lib/i18n";
-import { projectsFor } from "@/lib/projects-i18n";
+import { href } from "@/lib/i18n";
+import { useSite } from "@/components/SiteContext";
 
 export default function NotFound() {
-  const pathname = usePathname() || "/";
-  const m = pathname.match(/^\/(bn|ar)(?=\/|$)/);
-  const lang = (m ? m[1] : "en") as Lang;
-  const d = t(lang);
+  const { lang, d, projects } = useSite();
   const n = d.notFound;
   return (
     <section className="nf">
@@ -29,7 +25,7 @@ export default function NotFound() {
           </Link>
         </div>
         <ul className="nf__list">
-          {projectsFor(lang).map((p) => (
+          {projects.map((p) => (
             <li key={p.slug}>
               <Link href={href(lang, `/work/${p.slug}`)}>
                 <span>{p.no}</span> {p.name}
